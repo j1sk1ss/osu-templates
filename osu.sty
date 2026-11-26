@@ -1,0 +1,359 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{osu}[2026/10/27 Student papers, OSU STO 02069024.101-2015]
+% Source and scope: see FORMATTING.md. Compile with XeLaTeX and Biber.
+\newif\ifOSUTechnical
+\OSUTechnicalfalse
+% STO figure 2: four digits = document type, subject kind, two-digit year.
+\ExplSyntaxOn
+\NewExpandableDocumentCommand{\OSUShortYear}{m}{%
+  \int_compare:nNnT {\int_mod:nn{#1}{100}} < {10} {0}%
+  \int_eval:n {\int_mod:nn{#1}{100}}}
+\ExplSyntaxOff
+\newcommand{\OSUMakeCode}[4]{ОГУ \OSUSpecialtyCode.\,#1#2\OSUShortYear{#3}.\,\OSURecordBookSuffix\ #4}
+\RequirePackage{iftex}
+\ifPDFTeX
+  \PackageError{osu}{Use XeLaTeX, not pdfLaTeX}{The template uses Times New Roman.}
+\fi
+\RequirePackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Courier New}[Scale=MatchLowercase]
+\RequirePackage[english,main=russian]{babel}
+\RequirePackage[a4paper,left=30mm,right=10mm,top=20mm,bottom=20mm,footskip=10mm]{geometry}
+\RequirePackage{setspace}
+\singlespacing
+\let\OSUOriginalNormalsize\normalsize
+\renewcommand{\normalsize}{\OSUOriginalNormalsize\fontsize{14bp}{16.8bp}\selectfont}
+\normalsize
+\RequirePackage{indentfirst}
+\RequirePackage[perpage]{footmisc}
+\renewcommand{\thefootnote}{\arabic{footnote})}
+\renewcommand{\footnotelayout}{\normalfont\fontsize{12bp}{14.4bp}\selectfont\hspace{.5em}}
+\setlength{\parindent}{12.5mm}
+\setlength{\parskip}{0pt}
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\setlength{\emergencystretch}{3em}
+\tolerance=1500
+\RequirePackage{amsmath,amssymb,graphicx,array,tabularx}
+\RequirePackage{titlesec}
+\titleformat{\section}[block]{\normalfont\fontsize{16bp}{19.2bp}\selectfont\bfseries\filright\hyphenpenalty=10000\exhyphenpenalty=10000}{\thesection}{.5em}{}
+\titleformat{name=\section,numberless}[block]{\normalfont\fontsize{16bp}{19.2bp}\selectfont\bfseries\filcenter\hyphenpenalty=10000}{}{0pt}{}
+\titleformat{\subsection}[block]{\normalfont\normalsize\bfseries\filright\hyphenpenalty=10000\exhyphenpenalty=10000}{\thesubsection}{.5em}{}
+\titleformat{\subsubsection}[block]{\normalfont\normalsize\bfseries\filright\hyphenpenalty=10000\exhyphenpenalty=10000}{\thesubsubsection}{.5em}{}
+\titlespacing*{\section}{12.5mm}{0pt}{2\baselineskip}
+\titlespacing*{\subsection}{12.5mm}{2\baselineskip}{2\baselineskip}
+\titlespacing*{\subsubsection}{12.5mm}{2\baselineskip}{2\baselineskip}
+% STO 8.3.6: two adjacent headings have one line of space, not two.
+% titlesec calls this hook while \if@nobreak is true after a heading.
+\renewcommand*{\ttl@titlespace}[1]{\vskip-\lastskip\vskip\baselineskip}
+\let\OSUSection\section
+\renewcommand{\section}{\clearpage\OSUSection}
+\newcommand{\OSUHeading}[1]{\section*{#1}}
+\newcommand{\OSUStructural}[1]{\OSUHeading{#1}\phantomsection\addcontentsline{toc}{section}{#1}}
+\RequirePackage{tocloft}
+\renewcommand{\cfttoctitlefont}{\hspace{12.5mm}\fontsize{16bp}{19.2bp}\selectfont\bfseries}
+\setlength{\cftbeforetoctitleskip}{0pt}
+\setlength{\cftaftertoctitleskip}{\baselineskip}
+\renewcommand{\cftsecfont}{\normalfont\hyphenpenalty=10000\exhyphenpenalty=10000}
+\renewcommand{\cftsubsecfont}{\normalfont\hyphenpenalty=10000\exhyphenpenalty=10000}
+\renewcommand{\cftsecpagefont}{\normalfont}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforesecskip}{0pt}
+\setlength{\cftbeforesubsecskip}{0pt}
+\setlength{\cftsecnumwidth}{1.3em}
+\setlength{\cftsubsecindent}{5mm}
+\setlength{\cftsubsecnumwidth}{10mm}
+\setcounter{tocdepth}{2}
+\AtBeginDocument{\renewcommand{\tableofcontents}{\OSUHeading{\contentsname}\@starttoc{toc}}}
+\RequirePackage{enumitem}
+\setlist{nosep,leftmargin=12.5mm,labelsep=.5em}
+\setlist[itemize]{label=--}
+\setlist[enumerate,1]{label=\arabic*)}
+\RequirePackage{caption}
+\DeclareCaptionLabelSeparator{osudash}{~--~}
+\DeclareCaptionLabelSeparator{osutabledash}{~--~}
+\captionsetup{font=normalsize,labelfont=normalfont,labelsep=osudash}
+\captionsetup[figure]{name=Рисунок,justification=raggedright,singlelinecheck=false,margin={12.5mm,0pt}}
+\captionsetup[table]{name=Таблица,labelsep=osutabledash,justification=raggedright,singlelinecheck=false,margin={12.5mm,0pt},position=top,skip=\baselineskip}
+% STO 8.5, appendix M: full text width, ordinary TNR 12 pt, single spacing.
+% Apply inside a group, before longtable; do not scale the finished table.
+\RequirePackage{longtable,ragged2e}
+\newcommand{\OSUTableSetup}{%
+  \normalfont\setstretch{1}\fontsize{12bp}{14.4bp}\selectfont
+  \setlength{\tabcolsep}{3pt}%
+  \setlength{\arrayrulewidth}{.4pt}%
+  \setlength{\extrarowheight}{2pt}%
+  \renewcommand{\arraystretch}{1}%
+  \setlength{\LTleft}{0pt plus 1fill}\setlength{\LTright}{0pt plus 1fill}%
+  \setlength{\LTpre}{16.8bp}\setlength{\LTpost}{16.8bp}}
+% Account for the padding and all N+1 vertical rules of an N-column grid.
+\newcommand{\OSUTableColumnWidth}[2]{%
+  \dimexpr#1\linewidth-2\tabcolsep-\arrayrulewidth-\arrayrulewidth/#2\relax}
+\newcolumntype{P}[2]{>{\RaggedRight\arraybackslash\hspace{0pt}}p{\OSUTableColumnWidth{#1}{#2}}}
+\newcolumntype{H}[2]{>{\Centering\arraybackslash\hspace{0pt}}p{\OSUTableColumnWidth{#1}{#2}}}
+\newcommand{\OSUTableContinuation}[1]{%
+  \multicolumn{#1}{@{}l@{}}{\hspace*{12.5mm}%
+    \normalfont\normalsize Продолжение таблицы~\thetable}\\[\baselineskip]}
+% Code listings. A long listing can be split at chosen source lines without
+% advancing the listing counter: the later parts say "Продолжение листинга N".
+% This is explicit rather than automatic: listings does not reliably insert a
+% continuation heading at an arbitrary page break in verbatim source.
+\RequirePackage{listings}
+\lstset{%
+  basicstyle=\ttfamily\fontsize{11bp}{13bp}\selectfont,
+  columns=fullflexible,
+  keepspaces=true,
+  breaklines=true,
+  breakatwhitespace=false,
+  showstringspaces=false,
+  captionpos=t,
+  aboveskip=\baselineskip,
+  belowskip=\baselineskip,
+  xleftmargin=0pt,
+  frame=none,
+  keywordstyle=\color{blue!70!black}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{green!45!black},
+  numberstyle=\tiny\color{gray},
+  escapeinside={(*@}{@*)}
+}
+\renewcommand{\lstlistingname}{Листинг}
+\renewcommand{\lstlistlistingname}{Список листингов}
+% Usage:
+% \OSUListingStart[<label>]{<file>}{<caption>}{<first line>}{<last line>}
+% \OSUListingContinue{<file>}{<first line>}{<last line>}
+% Optional label may be omitted. The counter is stepped only by Start.
+\newcommand{\OSUListingStart}[5][]{%
+  \lstinputlisting[caption={#3},label={#1},firstline=#4,lastline=#5]{#2}%
+}
+\newcommand{\OSUListingContinue}[3]{%
+  \lstinputlisting[title={Продолжение листинга~\thelstlisting},%
+    firstline=#2,lastline=#3,firstnumber=#2]{#1}%
+}
+% Automatically break long source listings across pages.
+% The same counter is retained, and each continuation page has its own heading.
+% Usage: \begin{osulisting}[label={code:ssa}]{Пример кода} ... \end{osulisting}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{listings,breakable,skins}
+% Parse the standard caption and label keys before building the title.
+\pgfkeys{/osucode/.is family,/osucode,
+  caption/.store in=\OSUCodeCaption,
+  label/.store in=\OSUCodeLabel,
+  .unknown/.code={}}
+\newcommand\OSUCodeParse[1]{%
+  \def\OSUCodeCaption{}\def\OSUCodeLabel{}%
+  \pgfkeys{/osucode/.cd,#1}%
+}
+\newtcblisting[auto counter]{osulisting}[1][]{%
+  enhanced jigsaw,
+  breakable,
+  listing only,
+  listing engine=listings,
+  listing options={numbers=left,numberstyle=\tiny,numbersep=6pt,frame=none,aboveskip=0pt,belowskip=0pt},
+  code={\OSUCodeParse{#1}\refstepcounter{lstlisting}%
+    \ifx\OSUCodeLabel\@empty\else\label{\OSUCodeLabel}\fi},
+  colback=white,colframe=black,coltitle=black,colbacktitle=white,
+  fonttitle=\normalfont\fontsize{11bp}{13bp}\selectfont,
+  title={Листинг~\thelstlisting~---~\OSUCodeCaption},
+  title after break={Продолжение листинга~\thelstlisting},
+  attach boxed title to top left={yshift=-1mm,xshift=0mm},
+  boxed title style={frame hidden,boxrule=0pt,interior hidden,boxsep=0pt,left=0pt,right=0pt,top=0pt,bottom=1mm},
+  top=2mm,bottom=1mm,left=9mm,right=1mm,
+  boxrule=.4pt,arc=0pt,outer arc=0pt,
+  before skip=\baselineskip,after skip=\baselineskip
+}
+\typeout{OSU-STY-LISTINGS-FIX-2026-10-24 loaded}%
+% Standard lstlisting with automatic page continuation.
+\pgfkeys{/osulst/.is family,/osulst,
+ caption/.store in=\OSUAutoCaption,
+ label/.store in=\OSUAutoLabel,
+ .unknown/.code={}}
+\newcommand\OSUAutoParse[1]{%
+ \def\OSUAutoCaption{}\def\OSUAutoLabel{}%
+ \pgfkeys{/osulst/.cd,#1}%
+}
+\RenewTCBListing{lstlisting}{ O{} }{%
+ enhanced jigsaw,breakable,listing only,listing engine=listings,
+ listing options={numbers=left,numberstyle=\tiny,numbersep=6pt,frame=none,aboveskip=0pt,belowskip=0pt},
+ code={\OSUAutoParse{#1}\refstepcounter{lstlisting}\ifx\OSUAutoLabel\@empty\else\label{\OSUAutoLabel}\fi},
+ title={Листинг~\thelstlisting~---~\OSUAutoCaption},
+ title after break={Продолжение листинга~\thelstlisting},
+ colback=white,colframe=black,coltitle=black,colbacktitle=white,
+ fonttitle=\normalfont\fontsize{11bp}{13bp}\selectfont,
+ attach boxed title to top left={yshift=-1mm,xshift=0mm},
+ boxed title style={frame hidden,boxrule=0pt,interior hidden,boxsep=0pt,left=0pt,right=0pt,top=0pt,bottom=1mm},
+ top=2mm,bottom=1mm,left=9mm,right=1mm,
+ boxrule=.4pt,arc=0pt,outer arc=0pt,
+ before skip=\baselineskip,after skip=\baselineskip
+}
+
+\RequirePackage{xurl}
+\RequirePackage{csquotes}
+\RequirePackage[backend=biber,style=gost-numeric,sorting=none,autolang=other]{biblatex}
+\DeclareBibliographyAlias{standard}{manual}
+% Normalise legacy BibTeX dates without rewriting the shared source database.
+\DeclareSourcemap{\maps[datatype=bibtex]{
+  \map{\step[fieldsource=year,match=\regexp{^n\.d\.$},final]\step[fieldset=year,null]}
+  \map{\step[fieldsource=year,match=\regexp{^2012--2013$},final]
+    \step[fieldset=date,fieldvalue={2012/2013}]\step[fieldset=year,null]}
+  \map{\step[fieldsource=urldate,final]
+    \step[fieldsource=note,match=\regexp{(?:;\s*)?[Дд]ата\s+обращения:\s*\d{2}\.\d{2}\.\d{4}\.?},replace={}]}
+}}
+\urlstyle{same}
+\renewcommand*{\mkgostheading}[1]{#1}
+\DeclareFieldFormat{labelnumberwidth}{#1}
+\defbibenvironment{bibliography}
+  {\toggletrue{bbx:gostbibliography}%
+   \renewcommand*{\revsdnamepunct}{\addcomma}%
+   \renewcommand*{\labelnamepunct}{\addperiod\space}%
+   \list{\printfield{labelnumber}}{\setlength{\leftmargin}{0pt}%
+    \setlength{\itemindent}{12.5mm}\setlength{\labelsep}{.5em}%
+    \setlength{\labelwidth}{0pt}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}%
+    \renewcommand{\makelabel}[1]{##1\hss}}}
+  {\endlist}{\item}
+\setlength{\bibitemsep}{0pt}
+\defbibheading{bibliography}[Список использованных источников]{\OSUStructural{#1}}
+\RequirePackage{lastpage,totcount}
+\newtotcounter{OSUSources}
+\AtEveryBibitem{\stepcounter{OSUSources}}
+\RequirePackage{tikz}
+\RequirePackage[unicode,hidelinks,bookmarksnumbered]{hyperref}
+\RequirePackage{bookmark}
+\addto\captionsrussian{\renewcommand{\contentsname}{Содержание}\renewcommand{\figurename}{Рисунок}}
+\newcommand{\OSUPlaceholder}[1]{\textit{[#1]}}
+\newcommand{\OSUSignature}{\rule{25mm}{.4pt}}
+\newcommand{\OSUDateLine}{«\rule{7mm}{.4pt}»\ \rule{27mm}{.4pt}\ 20\rule{7mm}{.4pt}~г.}
+\newcommand{\OSUSignatureDate}{\shortstack{\OSUSignature\\{\fontsize{9bp}{10bp}\selectfont подпись дата}}}
+\newcommand{\OSUTitleSignatures}{%
+  \noindent\begin{tabularx}{\linewidth}{@{}X c p{42mm}@{}}
+    Заведующий кафедрой & & \\
+    \OSUHeadDetails & \OSUSignatureDate & \OSUHead \\[5mm]
+    Руководитель & & \\
+    \OSUSupervisorDetails & \OSUSignatureDate & \OSUSupervisor \\[5mm]
+    Студент группы \OSUGroup & \OSUSignatureDate & \OSUAuthor
+  \end{tabularx}\par}
+\newcommand{\OSUProgramBlock}{%
+  \noindent Уровень высшего образования: \OSUEducationLevel\par
+  \noindent Специальность: \OSUSpecialty\par
+  \noindent Специализация: \OSUSpecialization\par
+  \noindent Квалификация: \OSUQualification\par}
+% 0: no frame (practice, assignment, nontechnical VKR); 1: technical title;
+% 2: frame with page cell;
+% 3: annotation with the 185 x 40 mm title block (STO appendix И.1).
+\newcount\OSUFrameMode
+\OSUFrameMode=0
+\AddToHook{shipout/background}{%
+  \ifnum\OSUFrameMode>0
+    \begin{tikzpicture}[remember picture,overlay,x=1mm,y=1mm,
+      every node/.style={font=\fontsize{8bp}{9bp}\selectfont,inner sep=1mm}]
+      \begin{scope}[shift={([xshift=20mm,yshift=5mm]current page.south west)}]
+        \draw[line width=.5mm] (0,0) rectangle (185,287);
+        \ifnum\OSUFrameMode=2
+          \draw[line width=.25mm] (175,0) rectangle (185,15);
+          \draw[line width=.25mm] (175,8)--(185,8);
+          \node at (180,11.5) {Лист};
+          \node at (180,4) {\thepage};
+        \fi
+        \ifnum\OSUFrameMode=3
+          \draw[line width=.5mm] (0,40)--(185,40) (65,0)--(65,40)
+            (65,25)--(185,25) (135,0)--(135,25) (135,15)--(185,15);
+          \foreach \y in {5,10,15,20,25,30,35} {\draw[line width=.2mm] (0,\y)--(65,\y);}
+          \foreach \x in {7,17,40,55} {\draw[line width=.2mm] (\x,25)--(\x,40);}
+          \foreach \x in {17,40,55} {\draw[line width=.2mm] (\x,0)--(\x,25);}
+          \draw[line width=.2mm] (150,15)--(150,25) (165,15)--(165,25)
+            (135,20)--(185,20) (140,15)--(140,20) (145,15)--(145,20);
+          \node at (3.5,27.5) {Изм.}; \node at (12,27.5) {Лист};
+          \node at (28.5,27.5) {№ докум.}; \node at (47.5,27.5) {Подп.}; \node at (60,27.5) {Дата};
+          \node[anchor=west] at (0,22.5) {Разраб.}; \node at (28.5,22.5) {\OSUAuthor};
+          \node[anchor=west] at (0,17.5) {Провер.};
+          \node[anchor=west] at (0,7.5) {Н. контр.};
+          \node[anchor=west] at (0,2.5) {Зав. каф.};
+          \node[font=\fontsize{12bp}{14bp}\selectfont] at (125,32.5) {\OSUDocumentCode};
+          \node[text width=66mm,align=center,font=\fontsize{10bp}{11bp}\selectfont] at (100,12.5) {\OSUTitle};
+          \node at (142.5,22.5) {Лит.}; \node at (157.5,22.5) {Лист}; \node at (175,22.5) {Листов};
+          \node at (137.5,17.5) {В}; \node at (142.5,17.5) {К}; \node at (147.5,17.5) {Р};
+          \node at (157.5,17.5) {\thepage}; \node at (175,17.5) {\pageref*{LastPage}};
+          \node[align=center,text width=46mm] at (160,7.5) {ОГУ\\\OSUGroup};
+        \fi
+      \end{scope}
+    \end{tikzpicture}%
+  \fi
+}
+\newcommand{\OSUUniversityBlock}{%
+  \begin{center}
+    Министерство науки и высшего образования Российской Федерации\par\medskip
+    ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ БЮДЖЕТНОЕ\par
+    ОБРАЗОВАТЕЛЬНОЕ УЧРЕЖДЕНИЕ ВЫСШЕГО ОБРАЗОВАНИЯ\par
+    «ОРЕНБУРГСКИЙ ГОСУДАРСТВЕННЫЙ УНИВЕРСИТЕТ\par
+    ИМЕНИ В.\,А. БОНДАРЕНКО»\par\medskip
+    \OSUInstitute\par\medskip
+    Кафедра \OSUDepartment
+  \end{center}}
+\newcommand{\OSUDiplomaTitle}{%
+  \ifOSUTechnical\OSUFrameMode=1\else\OSUFrameMode=0\fi
+  \pagestyle{empty}
+  \begingroup\hyphenpenalty=10000\exhyphenpenalty=10000
+  \OSUUniversityBlock
+  \vfill
+  \begin{center}
+    {\fontsize{16bp}{19.2bp}\selectfont\bfseries ВЫПУСКНАЯ КВАЛИФИКАЦИОННАЯ РАБОТА\par}
+  \end{center}
+  \bigskip\noindent Специальность: \OSUSpecialty\par\medskip
+  \begin{center}
+    \bigskip {\bfseries\OSUTitle\par}\bigskip
+    \ifOSUTechnical Пояснительная записка\par\medskip\fi
+    \OSUDocumentCode
+  \end{center}
+  \vfill
+  \OSUTitleSignatures
+  \vfill\begin{center}Оренбург \OSUYear\end{center}
+  \endgroup\clearpage
+}
+\newcommand{\OSUStartAnnotation}{%
+  \clearpage
+  \edef\OSUAnnotationPage{\number\value{page}}%
+  \ifOSUTechnical
+    \newgeometry{left=30mm,right=10mm,top=20mm,bottom=55mm}
+    \OSUFrameMode=3
+  \else
+    \newgeometry{left=30mm,right=10mm,top=20mm,bottom=20mm}
+    \OSUFrameMode=0 \pagestyle{plain}
+  \fi
+  \OSUHeading{Аннотация}}
+\newcommand{\OSUStartMain}{%
+  \clearpage
+  \ifnum\value{page}>\numexpr\OSUAnnotationPage+1\relax
+    \PackageWarning{osu}{Annotation exceeds one page; shorten it (STO 7.3)}%
+  \fi
+  \ifOSUTechnical
+    \OSUFrameMode=2 \pagestyle{empty}
+    \newgeometry{left=30mm,right=10mm,top=20mm,bottom=30mm}
+  \else
+    \OSUFrameMode=0 \pagestyle{plain}
+    \newgeometry{left=30mm,right=10mm,top=20mm,bottom=20mm}
+  \fi
+  \tableofcontents\clearpage}
+\newcommand{\OSUPracticeTitle}{%
+  \clearpage
+  \OSUFrameMode=0 \pagestyle{plain}\thispagestyle{empty}
+  \newgeometry{left=30mm,right=10mm,top=20mm,bottom=20mm}
+  \OSUUniversityBlock\vfill
+  \begin{center}
+    {\fontsize{16bp}{19.2bp}\selectfont\bfseries ОТЧЁТ\par}
+    \medskip по \OSUPracticeType\par\bigskip
+    \OSUPracticeCode
+  \end{center}\vfill
+  \noindent\begin{tabularx}{\linewidth}{@{}X c p{42mm}@{}}
+    Руководитель от кафедры & & \\
+    \OSUSupervisorDetails & \OSUSignatureDate & \OSUSupervisor \\[8mm]
+    Руководитель от предприятия & & \\
+    \OSUPracticeSupervisorPosition & \OSUSignatureDate & \OSUPracticeSupervisor \\[8mm]
+    Студент группы \OSUGroup & \OSUSignatureDate & \OSUAuthor
+  \end{tabularx}\par\vfill
+  \begin{center}Оренбург \OSUPracticeYear\end{center}\clearpage
+  \pagestyle{plain}
+}
+
+\input{osu-forms}

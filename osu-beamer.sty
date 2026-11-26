@@ -1,0 +1,84 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{osu-beamer}[2026/11/26 OSU academic Beamer style]
+\RequirePackage{fontspec}
+\RequirePackage{polyglossia}
+\setdefaultlanguage{russian}
+\setotherlanguage{english}
+\RequirePackage{graphicx,booktabs,array,adjustbox,tikz,ragged2e,etoolbox,pgfkeys,fancyvrb}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+% Liberation Sans is metrically close to Arial and is available in the
+% project build environment.  Probing "Arial" through fontconfig may return
+% a substitute that XeTeX still cannot load, producing a noisy mktextfm error.
+\setsansfont{Liberation Sans}
+\setmonofont{DejaVu Sans Mono}
+\newfontfamily\osutitlefont{Liberation Serif}
+\IfFontExistsTF{Times New Roman}{\renewfontfamily\osutitlefont{Times New Roman}}{}
+\newif\ifosu@serif
+\DeclareOption{serif}{\osu@seriftrue}
+\ProcessOptions\relax
+\ifosu@serif\usefonttheme{serif}\fi
+\definecolor{OSUBlue}{HTML}{24558A}
+\setbeamercolor{normal text}{fg=black,bg=white}
+\setbeamercolor{frametitle}{fg=black,bg=white}
+\setbeamercolor{structure}{fg=OSUBlue}
+\setbeamercolor{block title}{fg=white,bg=OSUBlue}
+\setbeamercolor{block body}{fg=black,bg=OSUBlue!5}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\setbeamertemplate{frametitle}{\vspace{2mm}\insertframetitle\par\vspace{.6mm}{\color{OSUBlue}\hrule height .45pt}\vspace{1mm}}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\textbullet}
+\setbeamertemplate{itemize subitem}{--}
+\setbeamertemplate{footline}{\hfill\raisebox{2mm}{\scriptsize\insertframenumber}\hspace{3mm}}
+\setlength{\parskip}{3pt}
+\newcommand\osu@kind{vkr}
+\newcommand\osu@practice{производственная практика}
+\newcommand\osu@heading{}
+\newcommand\osu@institute{Институт математики и информационных технологий}
+\newcommand\osu@department{Кафедра компьютерной безопасности и математического обеспечения информационных систем}
+\newcommand\osu@specialty{10.05.01 Компьютерная безопасность}
+\newcommand\osu@student{}
+\newcommand\osu@group{}
+\newcommand\osu@supervisor{}
+\newcommand\osu@head{}
+\newcommand\osu@organization{}
+\newcommand\osu@city{Оренбург}
+\newcommand\osu@year{\number\year}
+\newcommand\osu@logo{}
+\pgfkeys{/osu/.is family,/osu,
+ type/.is choice,type/vkr/.code={\def\osu@kind{vkr}},type/practice/.code={\def\osu@kind{practice}},
+ practice/.store in=\osu@practice,heading/.store in=\osu@heading,
+ institute/.store in=\osu@institute,department/.store in=\osu@department,
+ specialty/.store in=\osu@specialty,student/.store in=\osu@student,group/.store in=\osu@group,
+ supervisor/.store in=\osu@supervisor,head/.store in=\osu@head,organization/.store in=\osu@organization,
+ city/.store in=\osu@city,year/.store in=\osu@year,logo/.store in=\osu@logo}
+\newcommand\osusetup[1]{\pgfkeys{/osu,#1}}
+\newcommand\osu@row[2]{\ifstrempty{#2}{}{#1 & #2\\[1mm]}}
+% Expand stored values for empty checks, but not their contents during typesetting.
+\newcommand\osu@fieldrow[2]{\ifdefempty{#2}{}{#1 & #2\\[1mm]}}
+\newcommand\osu@workheading{\ifdefempty{\osu@heading}{\ifdefstring{\osu@kind}{vkr}{ВЫПУСКНАЯ КВАЛИФИКАЦИОННАЯ РАБОТА}{ОТЧЁТ О ПРОХОЖДЕНИИ ПРАКТИКИ\\[.5mm]{\normalsize\mdseries\osu@practice}}}{\osu@heading}}
+\setbeamertemplate{title page}{%
+ \centering\osutitlefont
+ \ifdefempty{\osu@logo}{}{\IfFileExists{\osu@logo}{\includegraphics[height=8mm]{\osu@logo}\par\vspace{.5mm}}{\PackageWarning{osu-beamer}{Logo file not found}}}
+ {\scriptsize Минобрнауки России\\
+ ФЕДЕРАЛЬНОЕ ГОСУДАРСТВЕННОЕ БЮДЖЕТНОЕ\\
+ ОБРАЗОВАТЕЛЬНОЕ УЧРЕЖДЕНИЕ ВЫСШЕГО ОБРАЗОВАНИЯ\\
+ «ОРЕНБУРГСКИЙ ГОСУДАРСТВЕННЫЙ УНИВЕРСИТЕТ ИМЕНИ В.~А.~БОНДАРЕНКО»\par
+ \ifdefempty{\osu@institute}{}{\osu@institute\par}
+ \ifdefempty{\osu@department}{}{\osu@department\par}}
+ \vfill
+ {\normalsize\bfseries\osu@workheading\par}
+ \ifdefstring{\osu@kind}{vkr}{\ifdefempty{\osu@specialty}{}{\vspace{.5mm}{\scriptsize Специальность \osu@specialty\par}}}{}
+ \vspace{1mm}
+ {\large\bfseries\inserttitle\par}
+ \vfill
+ {\scriptsize\begin{tabular}{@{}>{\RaggedRight\arraybackslash}p{.49\linewidth}>{\RaggedRight\arraybackslash}p{.42\linewidth}@{}}
+ \ifdefstring{\osu@kind}{vkr}{\osu@fieldrow{Заведующий кафедрой}{\osu@head}\osu@fieldrow{Руководитель}{\osu@supervisor}}{\osu@fieldrow{Руководитель по практической подготовке}{\osu@supervisor}\osu@fieldrow{Место практики}{\osu@organization}}
+ \osu@fieldrow{Обучающийся\ifdefempty{\osu@group}{}{ группы \osu@group}}{\osu@student}
+ \end{tabular}\par}
+ \vfill
+ {\scriptsize\osu@city\ \osu@year\par}
+}
+\newcommand\osutitlepage{\begin{frame}[plain]\titlepage\end{frame}}
+\endinput

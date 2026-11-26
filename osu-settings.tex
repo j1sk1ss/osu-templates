@@ -1,0 +1,43 @@
+% КБ РЗПО, ИМИТ, набор 2021. Источники и спорные реквизиты: FORMATTING.md.
+% По указанию автора выбран вариант без рамок: СТО, п. 6.5.
+% Этот выбор задаёт оформление и не меняет код и название специальности.
+\OSUTechnicalfalse
+\newcommand{\OSUInstitute}{Институт математики и информационных технологий}
+\newcommand{\OSUDepartment}{компьютерной безопасности и математического обеспечения информационных систем}
+\newcommand{\OSUSpecialtyCode}{10.05.01}
+\newcommand{\OSUSpecialty}{\OSUSpecialtyCode\ Компьютерная безопасность}
+\newcommand{\OSUSpecialization}{Разработка защищенного программного обеспечения}
+\newcommand{\OSUEducationLevel}{Специалитет}
+\newcommand{\OSUQualification}{Специалист по защите информации}
+\newcommand{\OSUAuthor}{Н.\,С. Фот}
+\newcommand{\OSUAuthorFull}{Фот Николай Сергеевич}
+% Суффикс бакалавриата (б) исключён: пользователь подтвердил специалитет.
+% Полное обозначение группы сверяется с приказом, буква уровня не придумывается.
+\newcommand{\OSUGroup}{21КБ РЗПО-1}
+\newcommand{\OSUSupervisor}{\OSUPlaceholder{И.\,О. Фамилия}}
+\newcommand{\OSUHead}{\OSUPlaceholder{И.\,О. Фамилия}}
+\newcommand{\OSUSupervisorDetails}{\OSUPlaceholder{степень, звание}}
+\newcommand{\OSUHeadDetails}{\OSUPlaceholder{степень, звание}}
+\newcommand{\OSUPracticeSupervisorPosition}{\OSUPlaceholder{должность}}
+\newcommand{\OSUYear}{2026}
+% У ВКР и практики могут различаться годы сдачи. Год ВКР уточнить по приказу.
+\newcommand{\OSUPracticeYear}{2026}
+% СТО, рис. 2: вид работы (1/7), характеристика темы (0–6), две цифры
+% года, три последние цифры зачётной книжки, шифр документа (ПЗ/ОО/П).
+% 0 = без указания характеристики; 3 = исследовательская. Выбор — по заданию.
+\newcommand{\OSUWorkKind}{0}
+\newcommand{\OSUPracticeWorkKind}{0}
+\newcommand{\OSURecordBookSuffix}{\textunderscore\textunderscore\textunderscore}
+\newcommand{\OSUDocumentCode}{\OSUMakeCode{1}{\OSUWorkKind}{\OSUYear}{\ifOSUTechnical ПЗ\else ОО\fi}}
+\newcommand{\OSUPracticeCode}{\OSUMakeCode{7}{\OSUPracticeWorkKind}{\OSUPracticeYear}{П}}
+\newcommand{\OSUTitle}{Разработка подсистемы трансляции программного кода в SSA-форму для статического анализатора Svace}
+% После «по» требуется дательный падеж.
+\newcommand{\OSUPracticeType}{производственной практике (преддипломной практике)}
+\newcommand{\OSUPracticePlace}{Институт системного программирования им. В.\,П. Иванникова Российской академии наук}
+\newcommand{\OSUPracticeDates}{28 августа 2026~г. -- 22 декабря 2026~г.}
+\newcommand{\OSUPracticeSupervisor}{\OSUPlaceholder{И.\,О. Фамилия}}
+
+% Практика: сведения из существующего отчёта и ОП набора 2021 года.
+\newcommand{\OSUInstituteGenitive}{Института математики и информационных технологий}
+\newcommand{\PracticeTopic}{Внедрение статического анализатора Svace в процесс разработки программного обеспечения на платформе <<1С:Предприятие>>}
+\newcommand{\OSUPracticeTask}{Подготовить применение статического анализатора Svace для проверки кода 1С: изучить процесс разработки; подготовить грамматики и контрольные примеры; разработать специализированный тракт преобразования AST/UAST 1С в SvaceIR; определить порядок включения проверки в CI/CD и фиксации результатов.}
