@@ -73,9 +73,14 @@
 \setcounter{tocdepth}{2}
 \AtBeginDocument{\renewcommand{\tableofcontents}{\OSUHeading{\contentsname}\@starttoc{toc}}}
 \RequirePackage{enumitem}
-\setlist{nosep,labelindent=12.5mm,leftmargin=*,labelsep=.5em}
+% STO 8.4.2: indent the marker/first line only; wrapped lines return to
+% the text margin. enumitem's wide mode preserves this paragraph layout.
+\setlist{nosep,wide=12.5mm,labelsep=.5em}
 \setlist[itemize]{label=--}
 \setlist[enumerate,1]{label=\arabic*)}
+% STO 8.4.6 allows Latin letters for the next level. Two additional signs
+% correspond to 5 mm using the five-sign/12.5 mm convention in STO 6.3.
+\setlist[enumerate,2]{label=\alph*),wide=17.5mm}
 \RequirePackage{caption}
 \DeclareCaptionLabelSeparator{osudash}{~--~}
 \DeclareCaptionLabelSeparator{osutabledash}{~--~}
