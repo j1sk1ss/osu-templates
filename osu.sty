@@ -42,15 +42,16 @@
 \titleformat{name=\section,numberless}[block]{\normalfont\fontsize{16bp}{19.2bp}\selectfont\bfseries\filcenter\hyphenpenalty=10000}{}{0pt}{}
 \titleformat{\subsection}[block]{\normalfont\normalsize\bfseries\filright\hyphenpenalty=10000\exhyphenpenalty=10000}{\thesubsection}{.5em}{}
 \titleformat{\subsubsection}[block]{\normalfont\normalsize\bfseries\filright\hyphenpenalty=10000\exhyphenpenalty=10000}{\thesubsubsection}{.5em}{}
-% One extra baseline plus the natural line distance = double spacing (8.3.6).
+% STO 8.3.6 and appendix Ж show free vertical gaps between text lines:
+% two line spaces beside text, one between adjacent headings. The natural
+% baseline distance is additional; do not subtract it from these free gaps.
 % Unstarred spacing preserves the first paragraph's 12.5 mm indent (6.3).
-\titlespacing{\section}{12.5mm}{0pt}{\baselineskip}
-\titlespacing{\subsection}{12.5mm}{\baselineskip}{\baselineskip}
-\titlespacing{\subsubsection}{12.5mm}{\baselineskip}{\baselineskip}
-% Adjacent headings retain only the natural single line distance (8.3.6).
-% titlesec calls this hook while \if@nobreak is true after a heading.
-% Cancel the previous heading's extra baseline, even if a bookmark/write
-% node intervenes and makes \lastskip zero.
+\titlespacing{\section}{12.5mm}{0pt}{2\baselineskip}
+\titlespacing{\subsection}{12.5mm}{2\baselineskip}{2\baselineskip}
+\titlespacing{\subsubsection}{12.5mm}{2\baselineskip}{2\baselineskip}
+% titlesec calls this hook instead of the next heading's before-space when
+% \if@nobreak is true. Reduce the preceding two-line gap to one, including
+% when a bookmark/write node intervenes and makes \lastskip zero.
 \renewcommand*{\ttl@titlespace}[1]{\vspace{-\baselineskip}}
 \let\OSUSection\section
 \renewcommand{\section}{\clearpage\OSUSection}

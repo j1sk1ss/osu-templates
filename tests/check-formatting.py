@@ -35,6 +35,12 @@ AFTERADJACENT Первый абзац после соседних заголов
 \begin{table}[h]\caption{TABLECAPTION Проверка подписи таблицы}
 \centering\begin{tabular}{|l|}\hline Пример\\\hline\end{tabular}
 \end{table}
+\section{ADJACENTSECTION Раздел}
+\subsection{ADJACENTFIRST Первый подраздел}
+AFTERADJACENTSECTION Первый абзац после подраздела.
+\section{MULTILINESECTION Длинное название раздела для проверки расположения первого подраздела после заголовка, занимающего несколько строк}
+\subsection{MULTILINEFIRST Первый подраздел}
+AFTERMULTILINESECTION Первый абзац после подраздела.
 """]
 cases = []
 for kind in ("osulisting", "lstlisting", "file"):
@@ -92,12 +98,24 @@ def y(marker):
     return float(next(data["yMin"] for _, text, data in words if text == marker))
 
 
-for first, second, distance in (("AFTERSECTION", "SUBTITLE", 33.6),
-                                ("SUBTITLE", "AFTERSUBSECTION", 33.6),
-                                ("AFTERSUBSECTION", "POINTTITLE", 33.6),
-                                ("POINTTITLE", "AFTERSUBSUBSECTION", 33.6),
-                                ("ADJACENTSUB", "ADJACENTPOINT", 16.8)):
+for first, second, distance in (("AFTERSECTION", "SUBTITLE", 50.4),
+                                ("SUBTITLE", "AFTERSUBSECTION", 50.4),
+                                ("AFTERSUBSECTION", "POINTTITLE", 50.4),
+                                ("POINTTITLE", "AFTERSUBSUBSECTION", 50.4),
+                                ("ADJACENTSUB", "ADJACENTPOINT", 33.6)):
     assert abs(y(second) - y(first) - distance) < .3, (first, second, y(second) - y(first))
+
+# Appendix Ж illustrates a FREE line gap, rather than one baseline distance.
+# Cover the actual section/subsection pair, including a wrapped section title.
+for heading, child, paragraph in (("ADJACENTSECTION", "ADJACENTFIRST", "AFTERADJACENTSECTION"),
+                                  ("MULTILINESECTION", "MULTILINEFIRST", "AFTERMULTILINESECTION")):
+    page_number = next(p for p, text, _ in words if text == child)
+    assert next(p for p, text, _ in words if text == heading) == page_number
+    last_heading_bottom = max(float(data["yMax"]) for p, _, data in words
+                              if p == page_number and float(data["yMin"]) < y(child))
+    gap = y(child) - last_heading_bottom
+    assert 16.8 <= gap <= 25, (heading, child, gap)
+    assert abs(y(paragraph) - y(child) - 50.4) < .3
 
 aux = (BUILD / "formatting.aux").read_text(encoding="utf-8")
 for number, (_, _, count, _) in enumerate(cases, 1):
