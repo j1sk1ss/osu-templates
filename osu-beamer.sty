@@ -6,12 +6,16 @@
 \setotherlanguage{english}
 \RequirePackage{graphicx,booktabs,array,adjustbox,tikz,ragged2e,etoolbox,pgfkeys,fancyvrb}
 \usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds}
-\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Liberation Serif}}
+% Explicit Cyrillic families also support older Times New Roman files whose
+% glyph coverage is correct but whose OpenType script metadata is incomplete.
+\IfFontExistsTF{Times New Roman}{%
+  \setmainfont{Times New Roman}\newfontfamily\cyrillicfont{Times New Roman}%
+}{\setmainfont{Liberation Serif}\newfontfamily\cyrillicfont{Liberation Serif}}
 % Liberation Sans is metrically close to Arial and is available in the
 % project build environment.  Probing "Arial" through fontconfig may return
 % a substitute that XeTeX still cannot load, producing a noisy mktextfm error.
-\setsansfont{Liberation Sans}
-\setmonofont{DejaVu Sans Mono}
+\setsansfont{Liberation Sans}\newfontfamily\cyrillicfontsf{Liberation Sans}
+\setmonofont{DejaVu Sans Mono}\newfontfamily\cyrillicfonttt{DejaVu Sans Mono}
 \newfontfamily\osutitlefont{Liberation Serif}
 \IfFontExistsTF{Times New Roman}{\renewfontfamily\osutitlefont{Times New Roman}}{}
 \newif\ifosu@serif

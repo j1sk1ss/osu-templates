@@ -1,5 +1,5 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{osu}[2026/10/27 Student papers, OSU STO 02069024.101-2015]
+\ProvidesPackage{osu}[2026/12/01 Student papers, OSU STO 02069024.101-2015]
 % Source and scope: see FORMATTING.md. Compile with XeLaTeX and Biber.
 \newif\ifOSUTechnical
 \OSUTechnicalfalse
@@ -42,12 +42,16 @@
 \titleformat{name=\section,numberless}[block]{\normalfont\fontsize{16bp}{19.2bp}\selectfont\bfseries\filcenter\hyphenpenalty=10000}{}{0pt}{}
 \titleformat{\subsection}[block]{\normalfont\normalsize\bfseries\filright\hyphenpenalty=10000\exhyphenpenalty=10000}{\thesubsection}{.5em}{}
 \titleformat{\subsubsection}[block]{\normalfont\normalsize\bfseries\filright\hyphenpenalty=10000\exhyphenpenalty=10000}{\thesubsubsection}{.5em}{}
-\titlespacing*{\section}{12.5mm}{0pt}{2\baselineskip}
-\titlespacing*{\subsection}{12.5mm}{2\baselineskip}{2\baselineskip}
-\titlespacing*{\subsubsection}{12.5mm}{2\baselineskip}{2\baselineskip}
-% STO 8.3.6: two adjacent headings have one line of space, not two.
+% One extra baseline plus the natural line distance = double spacing (8.3.6).
+% Unstarred spacing preserves the first paragraph's 12.5 mm indent (6.3).
+\titlespacing{\section}{12.5mm}{0pt}{\baselineskip}
+\titlespacing{\subsection}{12.5mm}{\baselineskip}{\baselineskip}
+\titlespacing{\subsubsection}{12.5mm}{\baselineskip}{\baselineskip}
+% Adjacent headings retain only the natural single line distance (8.3.6).
 % titlesec calls this hook while \if@nobreak is true after a heading.
-\renewcommand*{\ttl@titlespace}[1]{\vskip-\lastskip\vskip\baselineskip}
+% Cancel the previous heading's extra baseline, even if a bookmark/write
+% node intervenes and makes \lastskip zero.
+\renewcommand*{\ttl@titlespace}[1]{\vspace{-\baselineskip}}
 \let\OSUSection\section
 \renewcommand{\section}{\clearpage\OSUSection}
 \newcommand{\OSUHeading}[1]{\section*{#1}}
@@ -68,7 +72,7 @@
 \setcounter{tocdepth}{2}
 \AtBeginDocument{\renewcommand{\tableofcontents}{\OSUHeading{\contentsname}\@starttoc{toc}}}
 \RequirePackage{enumitem}
-\setlist{nosep,leftmargin=12.5mm,labelsep=.5em}
+\setlist{nosep,labelindent=12.5mm,leftmargin=*,labelsep=.5em}
 \setlist[itemize]{label=--}
 \setlist[enumerate,1]{label=\arabic*)}
 \RequirePackage{caption}
@@ -96,100 +100,75 @@
 \newcommand{\OSUTableContinuation}[1]{%
   \multicolumn{#1}{@{}l@{}}{\hspace*{12.5mm}%
     \normalfont\normalsize Продолжение таблицы~\thetable}\\[\baselineskip]}
-% Code listings. A long listing can be split at chosen source lines without
-% advancing the listing counter: the later parts say "Продолжение листинга N".
-% This is explicit rather than automatic: listings does not reliably insert a
-% continuation heading at an arbitrary page break in verbatim source.
+% Listings follow the table-caption layout (STO 8.5.2, 8.5.6), as
+% requested by the supervisor. The STO has no separate listing-caption rule.
 \RequirePackage{listings}
 \lstset{%
   basicstyle=\ttfamily\fontsize{11bp}{13bp}\selectfont,
-  columns=fullflexible,
-  keepspaces=true,
-  breaklines=true,
-  breakatwhitespace=false,
-  showstringspaces=false,
-  captionpos=t,
-  aboveskip=\baselineskip,
-  belowskip=\baselineskip,
-  xleftmargin=0pt,
-  frame=none,
+  columns=fullflexible,keepspaces=true,breaklines=true,
+  breakatwhitespace=false,showstringspaces=false,
+  captionpos=t,aboveskip=\baselineskip,belowskip=\baselineskip,
+  xleftmargin=0pt,frame=none,
   keywordstyle=\color{blue!70!black}\bfseries,
   commentstyle=\color{gray}\itshape,
   stringstyle=\color{green!45!black},
-  numberstyle=\tiny\color{gray},
-  escapeinside={(*@}{@*)}
+  numberstyle=\tiny\color{gray},escapeinside={(*@}{@*)}
 }
 \renewcommand{\lstlistingname}{Листинг}
 \renewcommand{\lstlistlistingname}{Список листингов}
-% Usage:
-% \OSUListingStart[<label>]{<file>}{<caption>}{<first line>}{<last line>}
-% \OSUListingContinue{<file>}{<first line>}{<last line>}
-% Optional label may be omitted. The counter is stepped only by Start.
-\newcommand{\OSUListingStart}[5][]{%
-  \lstinputlisting[caption={#3},label={#1},firstline=#4,lastline=#5]{#2}%
-}
-\newcommand{\OSUListingContinue}[3]{%
-  \lstinputlisting[title={Продолжение листинга~\thelstlisting},%
-    firstline=#2,lastline=#3,firstnumber=#2]{#1}%
-}
-% Automatically break long source listings across pages.
-% The same counter is retained, and each continuation page has its own heading.
-% Usage: \begin{osulisting}[label={code:ssa}]{Пример кода} ... \end{osulisting}
+\captionsetup[lstlisting]{font=normalsize,labelfont=normalfont,
+  labelsep=osutabledash,justification=raggedright,singlelinecheck=false,
+  margin={12.5mm,0pt},position=top,skip=\baselineskip}
 \RequirePackage[most]{tcolorbox}
 \tcbuselibrary{listings,breakable,skins}
-% Parse the standard caption and label keys before building the title.
+% A regular (not detached/overlaid) title participates in the height calculation.
+% Reserve at least three body baselines AFTER the title before a split; a
+% one-line first fragment must instead move to the next page.
+\tcbset{osu listing/.style={%
+  enhanced jigsaw,breakable,lines before break=3,
+  frame hidden,boxrule=0pt,arc=0pt,outer arc=0pt,boxsep=0pt,
+  colback=white,colbacktitle=white,coltitle=black,
+  left=8mm,right=0pt,top=0pt,bottom=0pt,
+  fonttitle=\normalfont\normalsize,halign title=flush left,
+  lefttitle=12.5mm,righttitle=0pt,toptitle=0pt,
+  bottomtitle=\baselineskip,titlerule=0pt,
+  before skip=\baselineskip,after skip=\baselineskip},
+  osu source/.style={osu listing,listing only,listing engine=listings,
+    listing options={#1,caption={},title={},label={},numbers=left,
+      numbersep=6pt,frame=none,xleftmargin=0pt,xrightmargin=0pt,
+      aboveskip=0pt,belowskip=0pt}},
+  osu caption/.style={title={Листинг~\thelstlisting~--~#1},
+    title after break={Продолжение листинга~\thelstlisting}}}
+% The same box is used by Unicode file input (code-blocks.tex).
+\newtcolorbox[use counter*=lstlisting]{OSUCodeBox}[2]{%
+  osu listing,osu caption={#1},label={#2}}
 \pgfkeys{/osucode/.is family,/osucode,
-  caption/.store in=\OSUCodeCaption,
-  label/.store in=\OSUCodeLabel,
+  caption/.store in=\OSUCodeCaption,label/.store in=\OSUCodeLabel,
   .unknown/.code={}}
 \newcommand\OSUCodeParse[1]{%
   \def\OSUCodeCaption{}\def\OSUCodeLabel{}%
-  \pgfkeys{/osucode/.cd,#1}%
-}
-\newtcblisting[auto counter]{osulisting}[1][]{%
-  enhanced jigsaw,
-  breakable,
-  listing only,
-  listing engine=listings,
-  listing options={numbers=left,numberstyle=\tiny,numbersep=6pt,frame=none,aboveskip=0pt,belowskip=0pt},
-  code={\OSUCodeParse{#1}\refstepcounter{lstlisting}%
-    \ifx\OSUCodeLabel\@empty\else\label{\OSUCodeLabel}\fi},
-  colback=white,colframe=black,coltitle=black,colbacktitle=white,
-  fonttitle=\normalfont\fontsize{11bp}{13bp}\selectfont,
-  title={Листинг~\thelstlisting~---~\OSUCodeCaption},
-  title after break={Продолжение листинга~\thelstlisting},
-  attach boxed title to top left={yshift=-1mm,xshift=0mm},
-  boxed title style={frame hidden,boxrule=0pt,interior hidden,boxsep=0pt,left=0pt,right=0pt,top=0pt,bottom=1mm},
-  top=2mm,bottom=1mm,left=9mm,right=1mm,
-  boxrule=.4pt,arc=0pt,outer arc=0pt,
-  before skip=\baselineskip,after skip=\baselineskip
-}
-\typeout{OSU-STY-LISTINGS-FIX-2026-10-24 loaded}%
-% Standard lstlisting with automatic page continuation.
-\pgfkeys{/osulst/.is family,/osulst,
- caption/.store in=\OSUAutoCaption,
- label/.store in=\OSUAutoLabel,
- .unknown/.code={}}
-\newcommand\OSUAutoParse[1]{%
- \def\OSUAutoCaption{}\def\OSUAutoLabel{}%
- \pgfkeys{/osulst/.cd,#1}%
-}
-\RenewTCBListing{lstlisting}{ O{} }{%
- enhanced jigsaw,breakable,listing only,listing engine=listings,
- listing options={numbers=left,numberstyle=\tiny,numbersep=6pt,frame=none,aboveskip=0pt,belowskip=0pt},
- code={\OSUAutoParse{#1}\refstepcounter{lstlisting}\ifx\OSUAutoLabel\@empty\else\label{\OSUAutoLabel}\fi},
- title={Листинг~\thelstlisting~---~\OSUAutoCaption},
- title after break={Продолжение листинга~\thelstlisting},
- colback=white,colframe=black,coltitle=black,colbacktitle=white,
- fonttitle=\normalfont\fontsize{11bp}{13bp}\selectfont,
- attach boxed title to top left={yshift=-1mm,xshift=0mm},
- boxed title style={frame hidden,boxrule=0pt,interior hidden,boxsep=0pt,left=0pt,right=0pt,top=0pt,bottom=1mm},
- top=2mm,bottom=1mm,left=9mm,right=1mm,
- boxrule=.4pt,arc=0pt,outer arc=0pt,
- before skip=\baselineskip,after skip=\baselineskip
-}
+  \pgfkeys{/osucode/.cd,#1}}
+\newcommand\OSUCodeLabelHere{%
+  \ifx\OSUCodeLabel\@empty\else\label{\OSUCodeLabel}\fi}
+% caption/label use the ordinary listings keys; other keys reach listings too.
+\newtcblisting[use counter*=lstlisting]{osulisting}[1][]{%
+  code={\OSUCodeParse{#1}},osu source={#1},
+  osu caption={\OSUCodeCaption},phantom={\OSUCodeLabelHere}}
+\RenewTCBListing[use counter*=lstlisting]{lstlisting}{ O{} }{%
+  code={\OSUCodeParse{#1}},osu source={#1},
+  osu caption={\OSUCodeCaption},phantom={\OSUCodeLabelHere}}
+% Explicitly selected source ranges retain one number, as before.
+\newtcbinputlisting[use counter*=lstlisting]{\OSUListingStart}[5][]{%
+  osu source={firstline=#4,lastline=#5},listing file={#2},
+  osu caption={#3},phantom={\if\relax\detokenize{#1}\relax\else\label{#1}\fi}}
+\newcommand{\OSUListingContinue}[3]{%
+  \tcbinputlisting{osu source={firstline=#2,lastline=#3,firstnumber=#2},
+    listing file={#1},title={Продолжение листинга~\thelstlisting},
+    title after break={Продолжение листинга~\thelstlisting}}}
 
 \RequirePackage{xurl}
+% Load fvextra before csquotes: Unicode file input shares the listing layout.
+\RequirePackage{fvextra}
 \RequirePackage{csquotes}
 \RequirePackage[backend=biber,style=gost-numeric,sorting=none,autolang=other]{biblatex}
 \DeclareBibliographyAlias{standard}{manual}

@@ -3,22 +3,11 @@
 \newcommand{\ReportCodeFont}{\fontsize{10bp}{12bp}\selectfont}
 \newcommand{\ReportGrammarFont}{\fontsize{9bp}{11bp}\selectfont}
 \newcommand{\ReportCodeFile}[4][1]{%
-  \par\refstepcounter{lstlisting}\label{#3}%
-  \begin{tcolorbox}[enhanced jigsaw,breakable,
-    title={Листинг~\thelstlisting~---~#2},
-    title after break={Продолжение листинга~\thelstlisting},
-    colback=white,colframe=black,coltitle=black,colbacktitle=white,
-    fonttitle=\normalfont\fontsize{11bp}{13bp}\selectfont,
-    attach boxed title to top left={yshift=-1mm,xshift=0mm},
-    boxed title style={frame hidden,boxrule=0pt,interior hidden,boxsep=0pt,
-      left=0pt,right=0pt,top=0pt,bottom=1mm},
-    top=2mm,bottom=1mm,left=9mm,right=1mm,
-    boxrule=.4pt,arc=0pt,outer arc=0pt,
-    before skip=\baselineskip,after skip=\baselineskip]
+  \begin{OSUCodeBox}{#2}{#3}
     \VerbatimInput[fontsize=\ReportCodeFont,fontfamily=tt,
       numbers=left,firstnumber=#1,numbersep=6pt,breaklines=true,breakanywhere=true,
       breakautoindent=true,tabsize=4]{#4}%
-  \end{tcolorbox}%
+  \end{OSUCodeBox}%
 }
 \newcommand{\ReportGrammarFile}[1]{%
   \VerbatimInput[fontsize=\ReportGrammarFont,fontfamily=tt,
